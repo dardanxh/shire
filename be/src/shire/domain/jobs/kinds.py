@@ -43,13 +43,15 @@ AI_ACTION_RUN = "ai_action.run"
 
 # Models the engine's `claude` CLI accepts: aliases (track the latest version) plus pinned
 # IDs for reproducibility. Curated here so the Config tab's dropdown has one place to update.
+# Pinned IDs are full versions (`claude-opus-5-5`): the short `claude-opus-5` form stopped
+# resolving, so don't add family-only IDs back.
 AVAILABLE_MODELS = (
     "sonnet",
     "opus",
     "haiku",
-    "claude-opus-5",
-    "claude-sonnet-5",
-    "claude-opus-4-8",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5",
     "claude-sonnet-4-6",
     "claude-haiku-4-5",
 )

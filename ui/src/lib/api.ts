@@ -193,8 +193,8 @@ export const PROMPT_MODELS = [
   "opus",
   "sonnet",
   "haiku",
-  "claude-opus-5",
-  "claude-sonnet-5",
+  "claude-opus-5-5",
+  "claude-sonnet-5-5",
 ] as const;
 export type RequestSuggestionIn = components["schemas"]["RequestSuggestion"];
 export type PromptEnqueuedOut = components["schemas"]["EnqueuedResult"];
