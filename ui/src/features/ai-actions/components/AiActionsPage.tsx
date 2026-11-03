@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { BotIcon, PlusIcon, RefreshCwIcon } from "lucide-react";
+import { BotIcon, PlusIcon, RefreshCwIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -25,6 +25,18 @@ export function AiActionsPage() {
   const [gridClass, columns, setColumns] = useCardColumns();
   const [creating, setCreating] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  // Ids ticked for "Refresh selected". Read through `selected` below, so a deleted action drops
+  // out on its own.
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const selected = actions?.filter((a) => picked.has(a.id)) ?? [];
+  const targets = selected.length ? selected : (actions ?? []);
+  const toggle = (id: string, on: boolean) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,13 +54,23 @@ export function AiActionsPage() {
             label={t("common.cards.per_row")}
             autoLabel={t("common.cards.auto")}
           />
+          {selected.length ? (
+            <Button variant="ghost" onClick={() => setPicked(new Set())}>
+              <XIcon />
+              {t("ai_actions.run_all.clear")}
+            </Button>
+          ) : null}
           <Button
             variant="outline"
-            disabled={!actions?.length || actions.every(isInFlight)}
+            disabled={!targets.length || targets.every(isInFlight)}
             onClick={() => setRefreshing(true)}
           >
             <RefreshCwIcon />
-            {t("ai_actions.run_all.button")}
+            {selected.length
+              ? t("ai_actions.run_all.button_selected", {
+                  count: selected.length,
+                })
+              : t("ai_actions.run_all.button")}
           </Button>
           <Button onClick={() => setCreating(true)}>
             <PlusIcon />
@@ -90,15 +112,22 @@ export function AiActionsPage() {
       {actions && actions.length > 0 ? (
         <div className={gridClass}>
           {actions.map((action) => (
-            <AiActionCard key={action.id} action={action} />
+            <AiActionCard
+              key={action.id}
+              action={action}
+              selected={picked.has(action.id)}
+              onSelectedChange={(on) => toggle(action.id, on)}
+            />
           ))}
         </div>
       ) : null}
 
       <RunAllAiActionsDialog
-        actions={actions ?? []}
+        actions={targets}
+        selected={selected.length > 0}
         open={refreshing}
         onOpenChange={setRefreshing}
+        onDone={() => setPicked(new Set())}
       />
       <AiActionFormDialog
         open={creating}

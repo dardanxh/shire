@@ -145,12 +145,17 @@ export function useRunAiActionMutation() {
   });
 }
 
-/** Refresh every report: queues each action that isn't already queued or running. */
+/**
+ * Refresh reports: queues each action that isn't already queued or running — every action, or
+ * only `ids` when given.
+ */
 export function useRunAllAiActionsMutation() {
   const invalidate = useInvalidateAiActions();
   return useMutation({
-    mutationFn: async (): Promise<AiActionRunAll> => {
-      const { data, error } = await api.POST("/api/v1/ai-actions/run-all");
+    mutationFn: async (ids?: string[]): Promise<AiActionRunAll> => {
+      const { data, error } = await api.POST("/api/v1/ai-actions/run-all", {
+        body: { ids: ids ?? null },
+      });
       if (error) throw error;
       return data;
     },

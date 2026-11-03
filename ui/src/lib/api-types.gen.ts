@@ -3947,7 +3947,8 @@ export interface paths {
         put?: never;
         /**
          * Run All Ai Actions
-         * @description Refresh every report: queue each action not already in flight, with its last arguments.
+         * @description Refresh reports — every action, or only `ids` — queueing each one not already in flight,
+         *     with its last arguments.
          */
         post: operations["run_all_ai_actions_api_v1_ai_actions_run_all_post"];
         delete?: never;
@@ -10292,6 +10293,11 @@ export interface components {
              * @default
              */
             arguments: string;
+        };
+        /** RunAllAiActions */
+        RunAllAiActions: {
+            /** Ids */
+            ids?: string[] | null;
         };
         /** RunInspectionsRequest */
         RunInspectionsRequest: {
@@ -19267,7 +19273,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RunAllAiActions"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -19276,6 +19286,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AiActionRunAllResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -97,13 +97,16 @@ class AiActionService:
         self._enqueue(row, trigger=trigger, now=datetime.now(UTC), arguments=arguments)
         return self.get(row.id)
 
-    def run_all(self) -> AiActionRunAllResult:
-        """Refresh every report: queue a manual run of each action that isn't already queued or
-        running, with the arguments its last manual run used. Paused schedules don't matter here,
-        just as they don't for Run now."""
+    def run_all(self, ids: list[uuid.UUID] | None = None) -> AiActionRunAllResult:
+        """Refresh reports: queue a manual run of each action (or only those in `ids`) that isn't
+        already queued or running, with the arguments its last manual run used. Paused schedules
+        don't matter here, just as they don't for Run now. Unknown ids are ignored."""
         now = datetime.now(UTC)
+        wanted = set(ids) if ids is not None else None
         queued = skipped = 0
         for row in self._actions.list():
+            if wanted is not None and row.id not in wanted:
+                continue
             if self._in_flight(row):
                 skipped += 1
                 continue

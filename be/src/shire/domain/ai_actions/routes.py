@@ -19,6 +19,7 @@ from shire.domain.ai_actions.schemas import (
     AiActionRunnerResult,
     CreateAiAction,
     RunAiAction,
+    RunAllAiActions,
     UpdateAiAction,
 )
 from shire.domain.ai_actions.services import AiActionService
@@ -55,9 +56,12 @@ def get_ai_actions_runner(session: Session = Depends(get_session)) -> AiActionRu
 
 
 @router.post("/run-all", response_model=AiActionRunAllResult)
-def run_all_ai_actions(session: Session = Depends(get_session)) -> AiActionRunAllResult:
-    """Refresh every report: queue each action not already in flight, with its last arguments."""
-    return AiActionService(session).run_all()
+def run_all_ai_actions(
+    body: RunAllAiActions | None = None, session: Session = Depends(get_session)
+) -> AiActionRunAllResult:
+    """Refresh reports — every action, or only `ids` — queueing each one not already in flight,
+    with its last arguments."""
+    return AiActionService(session).run_all(body.ids if body else None)
 
 
 @router.get("/{action_id}", response_model=AiActionResult)

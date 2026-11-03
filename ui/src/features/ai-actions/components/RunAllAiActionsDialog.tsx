@@ -13,15 +13,24 @@ import {
 } from "@/components/ui/alert-dialog";
 import { type AiAction, isInFlight, useRunAllAiActionsMutation } from "../api";
 
-/** Confirms before refreshing every report: each run spends a Claude session. */
+/**
+ * Confirms before refreshing reports — every action, or only the selected ones — since each run
+ * spends a Claude session.
+ */
 export function RunAllAiActionsDialog({
   actions,
+  selected,
   open,
   onOpenChange,
+  onDone,
 }: {
-  actions: Pick<AiAction, "status">[];
+  /** The actions that will be refreshed: all of them, or the selection. */
+  actions: Pick<AiAction, "id" | "status">[];
+  /** True when `actions` is a selection rather than everything. */
+  selected: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onDone?: () => void;
 }) {
   const { t } = useTranslation();
   const { mutate: runAll, isPending } = useRunAllAiActionsMutation();
@@ -29,10 +38,11 @@ export function RunAllAiActionsDialog({
   const toRun = actions.length - busy;
 
   const handleConfirm = () => {
-    runAll(undefined, {
+    runAll(selected ? actions.map((a) => a.id) : undefined, {
       onSuccess: (result) => {
         toast.success(t("ai_actions.toast.run_all", { count: result.queued }));
         onOpenChange(false);
+        onDone?.();
       },
     });
   };
@@ -41,9 +51,15 @@ export function RunAllAiActionsDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t("ai_actions.run_all.title")}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {selected
+              ? t("ai_actions.run_all.title_selected", { count: toRun })
+              : t("ai_actions.run_all.title")}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            {t("ai_actions.run_all.description", { count: toRun })}
+            {selected
+              ? t("ai_actions.run_all.description_selected", { count: toRun })
+              : t("ai_actions.run_all.description", { count: toRun })}
             {busy > 0
               ? ` ${t("ai_actions.run_all.busy", { count: busy })}`
               : null}

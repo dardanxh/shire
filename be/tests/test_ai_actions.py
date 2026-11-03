@@ -308,6 +308,16 @@ def test_run_all_skips_in_flight_actions_and_reuses_last_arguments(svc: AiAction
     assert prompts == ["/dx-github-open-prs", "/dx-github-pr-stats 30"]
 
 
+def test_run_all_with_ids_refreshes_only_those(svc: AiActionService) -> None:
+    picked = _create(svc, title="Picked", prompt="/dx-slack-saved")
+    _create(svc, title="Left alone")
+
+    result = svc.run_all([picked, uuid.uuid4()])  # an unknown id is ignored
+
+    assert (result.queued, result.skipped) == (1, 0)
+    assert [j["prompt"] for j in svc._jobs.enqueued] == ["/dx-slack-saved"]  # type: ignore[attr-defined]
+
+
 def test_run_twice_conflicts_until_the_first_settles(svc: AiActionService) -> None:
     action_id = _create(svc)
     svc.run(action_id)

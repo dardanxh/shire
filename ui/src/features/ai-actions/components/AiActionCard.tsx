@@ -12,7 +12,9 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { formatDateTime, formatTimeAgo, formatUsd } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import {
   type AiAction,
   isInFlight,
@@ -24,9 +26,18 @@ import { StatusBadge } from "./StatusBadge";
 
 /**
  * One action: what it runs, when, and how its latest run went. The whole card opens the
- * report; the footer buttons run (or withdraw a queued run) without leaving the grid.
+ * report; the footer buttons run (or withdraw a queued run) without leaving the grid, and the
+ * checkbox picks it for "Refresh selected".
  */
-export function AiActionCard({ action }: { action: AiAction }) {
+export function AiActionCard({
+  action,
+  selected,
+  onSelectedChange,
+}: {
+  action: AiAction;
+  selected: boolean;
+  onSelectedChange: (selected: boolean) => void;
+}) {
   const { t } = useTranslation();
   const { mutate: run, isPending: isQueueing } = useRunAiActionMutation();
   const { mutate: cancel, isPending: isCancelling } =
@@ -34,8 +45,20 @@ export function AiActionCard({ action }: { action: AiAction }) {
   const inFlight = isInFlight(action);
 
   return (
-    <Card className="relative flex h-full flex-col gap-3 p-4 transition-colors hover:border-primary/40">
-      <div className="flex items-start justify-between gap-2">
+    <Card
+      className={cn(
+        "relative flex h-full flex-col gap-3 p-4 transition-colors hover:border-primary/40",
+        selected && "border-primary ring-1 ring-primary/40",
+      )}
+    >
+      <div className="flex items-start gap-2">
+        {/* Above the card-wide link overlay, so ticking it never opens the report. */}
+        <Checkbox
+          checked={selected}
+          onCheckedChange={(checked) => onSelectedChange(checked)}
+          aria-label={t("ai_actions.run_all.select", { title: action.title })}
+          className="relative z-10 mt-0.5 border-muted-foreground/40 bg-card"
+        />
         <Link
           to="/ai-actions/$id"
           params={{ id: action.id }}
@@ -43,7 +66,9 @@ export function AiActionCard({ action }: { action: AiAction }) {
         >
           {action.title}
         </Link>
-        <StatusBadge status={action.status} />
+        <span className="ml-auto shrink-0">
+          <StatusBadge status={action.status} />
+        </span>
       </div>
 
       <p className="line-clamp-2 rounded-md bg-muted/60 px-2 py-1.5 font-mono text-xs text-muted-foreground">

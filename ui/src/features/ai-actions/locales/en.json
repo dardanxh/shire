@@ -129,12 +129,19 @@
     },
     "run_all": {
       "button": "Refresh all",
+      "button_selected": "Refresh selected ({{count}})",
+      "clear": "Clear selection",
+      "select": "Select “{{title}}” to refresh",
       "title": "Refresh every report?",
+      "title_selected_one": "Refresh {{count}} report?",
+      "title_selected_other": "Refresh {{count}} reports?",
+      "description_selected_one": "This queues a fresh run of the selected action, with the arguments its last run used. It's a Claude session and costs as much as running it by hand.",
+      "description_selected_other": "This queues a fresh run of the {{count}} selected actions, each with the arguments its last run used. Each run is a Claude session and costs as much as running it by hand.",
       "description_one": "This queues a fresh run of {{count}} action, with the arguments its last run used. Each run is a Claude session and costs as much as running it by hand.",
       "description_other": "This queues a fresh run of all {{count}} actions, each with the arguments its last run used. Each run is a Claude session and costs as much as running it by hand.",
       "busy_one": "{{count}} action is already queued or running and is left alone.",
       "busy_other": "{{count}} actions are already queued or running and are left alone.",
-      "confirm": "Refresh all"
+      "confirm": "Refresh"
     },
     "delete": {
       "title": "Delete this action?",

@@ -118,6 +118,11 @@ class AiActionResult(BaseModel):
         )
 
 
+class RunAllAiActions(BaseModel):
+    # Only these actions; None = every action.
+    ids: list[uuid.UUID] | None = Field(default=None, max_length=500)
+
+
 class AiActionRunAllResult(BaseModel):
     queued: int
     # Already queued or running, so left alone.
