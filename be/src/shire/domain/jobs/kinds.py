@@ -40,6 +40,9 @@ PROMPT_RUN = "prompt.run"
 PROMPT_JUDGE = "prompt.judge"
 # Host-runner kind: needs the operator's claude.ai connectors and skills (scripts/host-runner.sh).
 AI_ACTION_RUN = "ai_action.run"
+# Pasted text + images → a todo (`Read` only). Host runner, like AI_ACTION_RUN: it needs a full
+# claude.ai login, and the images sit in a host folder.
+TODO_CAPTURE = "todo.capture"
 
 # Models the engine's `claude` CLI accepts: aliases (track the latest version) plus pinned
 # IDs for reproducibility. Curated here so the Config tab's dropdown has one place to update.

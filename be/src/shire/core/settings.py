@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     # <root>/<repo_id>/<branch-slug>/. Disposable: removed as soon as the execution settles.
     worktree_root: Path = Field(default=Path(".data/worktrees"))
 
+    # Images pasted into the todo capture box, under <root>/<todo_id>/. In compose this is a host
+    # folder mounted at the same path, because the capture job (host runner) reads them there.
+    todos_root: Path = Field(default=Path(".data/todos"))
+
     # Optional GitHub token for richer metadata + higher rate limits + private repos.
     github_token: str | None = Field(default=None)
 
@@ -83,6 +87,7 @@ class Settings(BaseSettings):
         self.graph_root.mkdir(parents=True, exist_ok=True)
         self.artifacts_root.mkdir(parents=True, exist_ok=True)
         self.worktree_root.mkdir(parents=True, exist_ok=True)
+        self.todos_root.mkdir(parents=True, exist_ok=True)
 
 
 @lru_cache

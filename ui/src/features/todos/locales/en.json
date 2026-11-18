@@ -1,0 +1,115 @@
+{
+  "todos": {
+    "crumb": "Todos",
+    "view_crumb": "Todo",
+    "title": "Todos",
+    "desc": "Paste anything — a Slack message, an email, a screenshot — and Claude turns it into a todo. Set a priority and a reminder so nothing gets forgotten.",
+    "load_error": "Couldn't load todos: {{message}}",
+    "empty": {
+      "title": "Nothing to do",
+      "body": "Paste a message or a screenshot above and Claude writes the todo for you."
+    },
+    "capture": {
+      "placeholder": "Paste a message, an email or a screenshot, or just type what needs doing… (⌘↵ to add)",
+      "add": "Add todo",
+      "adding": "Adding…",
+      "use_claude": "Let Claude write it",
+      "use_claude_hint": "Off: the first line becomes the title, the rest the description.",
+      "remove_image": "Remove {{name}}",
+      "drop_hint": "Drop images here",
+      "image_count_one": "{{count}} image",
+      "image_count_other": "{{count}} images",
+      "too_many": "Attach at most {{count}} images.",
+      "not_image": "Only images can be attached: {{name}}",
+      "too_big": "{{name}} is larger than {{mb}} MB."
+    },
+    "draft": "Claude is writing this…",
+    "capture_failed": "Claude couldn't write this one; the pasted text is kept.",
+    "groups": {
+      "overdue": "Overdue",
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "no_date": "No date",
+      "done": "Done ({{count}})"
+    },
+    "priority": {
+      "urgent": "Urgent",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "status": {
+      "draft": "Draft",
+      "open": "Open",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "filter": {
+      "all": "All priorities"
+    },
+    "row": {
+      "mark_done": "Mark “{{title}}” done",
+      "reopen": "Reopen “{{title}}”",
+      "due": "due {{at}}",
+      "remind": "reminder {{at}}",
+      "repeat": "repeats {{schedule}}",
+      "attachments_one": "{{count}} image",
+      "attachments_other": "{{count}} images"
+    },
+    "form": {
+      "title": { "label": "Title", "required": "Give the todo a title." },
+      "description": { "label": "Description", "hint": "Markdown." },
+      "priority": { "label": "Priority" },
+      "status": { "label": "Status" },
+      "due_at": { "label": "Due" },
+      "remind_at": {
+        "label": "Next reminder",
+        "description": "Leave empty with a repeat to start at its next slot."
+      },
+      "repeat": {
+        "label": "Repeat",
+        "default": "Daily at 09:00, 12:00 and 15:00 (Berlin)",
+        "once": "Doesn't repeat",
+        "custom": "Custom…"
+      },
+      "custom_repeat": {
+        "label": "Custom repeat",
+        "description": "cron:<expression> or every:<N>h (15 minutes at the least). Times use your browser's timezone.",
+        "required": "Enter a repeat schedule."
+      },
+      "save": "Save"
+    },
+    "view": {
+      "pasted": "What you pasted",
+      "attachments": "Images",
+      "snooze": "Snooze",
+      "snooze_15m": "15 minutes",
+      "snooze_1h": "1 hour",
+      "snooze_tomorrow": "Tomorrow 9:00",
+      "done": "Mark done",
+      "reopen": "Reopen"
+    },
+    "notify": {
+      "enable_title": "Turn on reminder notifications",
+      "enable_body": "Shire shows a desktop notification when a todo reminder is due, while a Shire tab is open.",
+      "enable": "Turn on",
+      "dismiss": "Not now",
+      "blocked": "Notifications are blocked for Shire in your browser; reminders show here instead.",
+      "toast": "Reminder: {{title}}",
+      "open": "Open"
+    },
+    "toast": {
+      "added": "Added “{{title}}”",
+      "drafting": "Claude is writing your todo…",
+      "saved": "Saved “{{title}}”",
+      "done": "Done: {{title}}",
+      "reopened": "Reopened “{{title}}”",
+      "snoozed": "Snoozed “{{title}}”",
+      "deleted": "Deleted “{{title}}”"
+    },
+    "delete": {
+      "title": "Delete this todo?",
+      "description": "“{{title}}”, its images and its reminder will be deleted."
+    }
+  }
+}

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TreasuryRouteImport } from './routes/treasury'
 import { Route as ToolsRouteImport } from './routes/tools'
+import { Route as TodosRouteImport } from './routes/todos'
 import { Route as TechnologiesRouteImport } from './routes/technologies'
 import { Route as TechChooserRouteImport } from './routes/tech-chooser'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -37,6 +38,7 @@ import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AiReadinessRouteImport } from './routes/ai-readiness'
 import { Route as AiActionsRouteImport } from './routes/ai-actions'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TodosIndexRouteImport } from './routes/todos.index'
 import { Route as TechnologiesIndexRouteImport } from './routes/technologies/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SecurityIndexRouteImport } from './routes/security/index'
@@ -51,6 +53,7 @@ import { Route as DataIndexRouteImport } from './routes/data/index'
 import { Route as CouncilIndexRouteImport } from './routes/council.index'
 import { Route as ArchitecturesIndexRouteImport } from './routes/architectures/index'
 import { Route as AiActionsIndexRouteImport } from './routes/ai-actions.index'
+import { Route as TodosIdRouteImport } from './routes/todos.$id'
 import { Route as TechnologiesNewRouteImport } from './routes/technologies/new'
 import { Route as TechnologiesCompareRouteImport } from './routes/technologies/compare'
 import { Route as RoadmapsNewRouteImport } from './routes/roadmaps.new'
@@ -91,6 +94,11 @@ const TreasuryRoute = TreasuryRouteImport.update({
 const ToolsRoute = ToolsRouteImport.update({
   id: '/tools',
   path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TodosRoute = TodosRouteImport.update({
+  id: '/todos',
+  path: '/todos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TechnologiesRoute = TechnologiesRouteImport.update({
@@ -223,6 +231,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TodosIndexRoute = TodosIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TodosRoute,
+} as any)
 const TechnologiesIndexRoute = TechnologiesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -292,6 +305,11 @@ const AiActionsIndexRoute = AiActionsIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AiActionsRoute,
+} as any)
+const TodosIdRoute = TodosIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => TodosRoute,
 } as any)
 const TechnologiesNewRoute = TechnologiesNewRouteImport.update({
   id: '/new',
@@ -476,6 +494,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRouteWithChildren
   '/tech-chooser': typeof TechChooserRoute
   '/technologies': typeof TechnologiesRouteWithChildren
+  '/todos': typeof TodosRouteWithChildren
   '/tools': typeof ToolsRoute
   '/treasury': typeof TreasuryRoute
   '/ai-actions/$id': typeof AiActionsIdRoute
@@ -499,6 +518,7 @@ export interface FileRoutesByFullPath {
   '/roadmaps/new': typeof RoadmapsNewRoute
   '/technologies/compare': typeof TechnologiesCompareRoute
   '/technologies/new': typeof TechnologiesNewRoute
+  '/todos/$id': typeof TodosIdRoute
   '/ai-actions/': typeof AiActionsIndexRoute
   '/architectures/': typeof ArchitecturesIndexRoute
   '/council/': typeof CouncilIndexRoute
@@ -513,6 +533,7 @@ export interface FileRoutesByFullPath {
   '/security/': typeof SecurityIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/technologies/': typeof TechnologiesIndexRoute
+  '/todos/': typeof TodosIndexRoute
   '/architectures/$id/diagram': typeof ArchitecturesIdDiagramRoute
   '/architectures/$id/edit': typeof ArchitecturesIdEditRoute
   '/data/$id/edit': typeof DataIdEditRoute
@@ -560,6 +581,7 @@ export interface FileRoutesByTo {
   '/roadmaps/new': typeof RoadmapsNewRoute
   '/technologies/compare': typeof TechnologiesCompareRoute
   '/technologies/new': typeof TechnologiesNewRoute
+  '/todos/$id': typeof TodosIdRoute
   '/ai-actions': typeof AiActionsIndexRoute
   '/architectures': typeof ArchitecturesIndexRoute
   '/council': typeof CouncilIndexRoute
@@ -574,6 +596,7 @@ export interface FileRoutesByTo {
   '/security': typeof SecurityIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/technologies': typeof TechnologiesIndexRoute
+  '/todos': typeof TodosIndexRoute
   '/architectures/$id/diagram': typeof ArchitecturesIdDiagramRoute
   '/architectures/$id/edit': typeof ArchitecturesIdEditRoute
   '/data/$id/edit': typeof DataIdEditRoute
@@ -613,6 +636,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRouteWithChildren
   '/tech-chooser': typeof TechChooserRoute
   '/technologies': typeof TechnologiesRouteWithChildren
+  '/todos': typeof TodosRouteWithChildren
   '/tools': typeof ToolsRoute
   '/treasury': typeof TreasuryRoute
   '/ai-actions/$id': typeof AiActionsIdRoute
@@ -636,6 +660,7 @@ export interface FileRoutesById {
   '/roadmaps/new': typeof RoadmapsNewRoute
   '/technologies/compare': typeof TechnologiesCompareRoute
   '/technologies/new': typeof TechnologiesNewRoute
+  '/todos/$id': typeof TodosIdRoute
   '/ai-actions/': typeof AiActionsIndexRoute
   '/architectures/': typeof ArchitecturesIndexRoute
   '/council/': typeof CouncilIndexRoute
@@ -650,6 +675,7 @@ export interface FileRoutesById {
   '/security/': typeof SecurityIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/technologies/': typeof TechnologiesIndexRoute
+  '/todos/': typeof TodosIndexRoute
   '/architectures/$id/diagram': typeof ArchitecturesIdDiagramRoute
   '/architectures/$id/edit': typeof ArchitecturesIdEditRoute
   '/data/$id/edit': typeof DataIdEditRoute
@@ -690,6 +716,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/tech-chooser'
     | '/technologies'
+    | '/todos'
     | '/tools'
     | '/treasury'
     | '/ai-actions/$id'
@@ -713,6 +740,7 @@ export interface FileRouteTypes {
     | '/roadmaps/new'
     | '/technologies/compare'
     | '/technologies/new'
+    | '/todos/$id'
     | '/ai-actions/'
     | '/architectures/'
     | '/council/'
@@ -727,6 +755,7 @@ export interface FileRouteTypes {
     | '/security/'
     | '/settings/'
     | '/technologies/'
+    | '/todos/'
     | '/architectures/$id/diagram'
     | '/architectures/$id/edit'
     | '/data/$id/edit'
@@ -774,6 +803,7 @@ export interface FileRouteTypes {
     | '/roadmaps/new'
     | '/technologies/compare'
     | '/technologies/new'
+    | '/todos/$id'
     | '/ai-actions'
     | '/architectures'
     | '/council'
@@ -788,6 +818,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/settings'
     | '/technologies'
+    | '/todos'
     | '/architectures/$id/diagram'
     | '/architectures/$id/edit'
     | '/data/$id/edit'
@@ -826,6 +857,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/tech-chooser'
     | '/technologies'
+    | '/todos'
     | '/tools'
     | '/treasury'
     | '/ai-actions/$id'
@@ -849,6 +881,7 @@ export interface FileRouteTypes {
     | '/roadmaps/new'
     | '/technologies/compare'
     | '/technologies/new'
+    | '/todos/$id'
     | '/ai-actions/'
     | '/architectures/'
     | '/council/'
@@ -863,6 +896,7 @@ export interface FileRouteTypes {
     | '/security/'
     | '/settings/'
     | '/technologies/'
+    | '/todos/'
     | '/architectures/$id/diagram'
     | '/architectures/$id/edit'
     | '/data/$id/edit'
@@ -902,6 +936,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRouteWithChildren
   TechChooserRoute: typeof TechChooserRoute
   TechnologiesRoute: typeof TechnologiesRouteWithChildren
+  TodosRoute: typeof TodosRouteWithChildren
   ToolsRoute: typeof ToolsRoute
   TreasuryRoute: typeof TreasuryRoute
   DiagramRepoIdKindRoute: typeof DiagramRepoIdKindRoute
@@ -921,6 +956,13 @@ declare module '@tanstack/react-router' {
       path: '/tools'
       fullPath: '/tools'
       preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/todos': {
+      id: '/todos'
+      path: '/todos'
+      fullPath: '/todos'
+      preLoaderRoute: typeof TodosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/technologies': {
@@ -1105,6 +1147,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/todos/': {
+      id: '/todos/'
+      path: '/'
+      fullPath: '/todos/'
+      preLoaderRoute: typeof TodosIndexRouteImport
+      parentRoute: typeof TodosRoute
+    }
     '/technologies/': {
       id: '/technologies/'
       path: '/'
@@ -1202,6 +1251,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/ai-actions/'
       preLoaderRoute: typeof AiActionsIndexRouteImport
       parentRoute: typeof AiActionsRoute
+    }
+    '/todos/$id': {
+      id: '/todos/$id'
+      path: '/$id'
+      fullPath: '/todos/$id'
+      preLoaderRoute: typeof TodosIdRouteImport
+      parentRoute: typeof TodosRoute
     }
     '/technologies/new': {
       id: '/technologies/new'
@@ -1653,6 +1709,18 @@ const TechnologiesRouteWithChildren = TechnologiesRoute._addFileChildren(
   TechnologiesRouteChildren,
 )
 
+interface TodosRouteChildren {
+  TodosIdRoute: typeof TodosIdRoute
+  TodosIndexRoute: typeof TodosIndexRoute
+}
+
+const TodosRouteChildren: TodosRouteChildren = {
+  TodosIdRoute: TodosIdRoute,
+  TodosIndexRoute: TodosIndexRoute,
+}
+
+const TodosRouteWithChildren = TodosRoute._addFileChildren(TodosRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AiActionsRoute: AiActionsRouteWithChildren,
@@ -1680,6 +1748,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRouteWithChildren,
   TechChooserRoute: TechChooserRoute,
   TechnologiesRoute: TechnologiesRouteWithChildren,
+  TodosRoute: TodosRouteWithChildren,
   ToolsRoute: ToolsRoute,
   TreasuryRoute: TreasuryRoute,
   DiagramRepoIdKindRoute: DiagramRepoIdKindRoute,

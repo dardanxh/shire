@@ -26,6 +26,7 @@ dependencies = [
     "packaging>=24.0",
     "prefect>=3.7.7",
     "cronsim>=2.6",
+    "python-multipart>=0.0.20",
 ]
 
 [project.scripts]

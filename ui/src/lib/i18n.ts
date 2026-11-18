@@ -27,6 +27,7 @@ import sizing from "@/features/sizing/locales/en.json";
 import teams from "@/features/teams/locales/en.json";
 import techchoice from "@/features/techchoice/locales/en.json";
 import technologies from "@/features/technologies/locales/en.json";
+import todos from "@/features/todos/locales/en.json";
 import tools from "@/features/tools/locales/en.json";
 import treasury from "@/features/treasury/locales/en.json";
 import common from "@/locales/common/en.json";
@@ -65,6 +66,7 @@ const en = {
   ...highlights,
   ...prompts,
   ...aiActions,
+  ...todos,
   ...treasury,
   ...teams,
 };

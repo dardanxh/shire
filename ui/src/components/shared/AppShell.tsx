@@ -9,6 +9,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { SelectionHighlighter } from "@/features/highlights";
+import { ReminderNotifier } from "@/features/todos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -42,6 +43,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       </SidebarInset>
       {/* Offers itself on any text selection inside AI-written prose, on every page. */}
       <SelectionHighlighter />
+      {/* Todo reminders as desktop notifications, on every page. */}
+      <ReminderNotifier />
     </SidebarProvider>
   );
 }

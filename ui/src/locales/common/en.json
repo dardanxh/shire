@@ -16,6 +16,7 @@
     "nav": {
       "home": "Home",
       "ai_actions": "AI Actions",
+      "todos": "Todos",
       "repositories": "Repositories",
       "highlights": "Highlights",
       "hobits": "Hobits",

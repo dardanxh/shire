@@ -54,6 +54,7 @@ from shire.domain.teams.routes import router as teams_router
 from shire.domain.techchoice.routes import router as techchoice_router
 from shire.domain.technology.routes import categories_router as tech_categories_router
 from shire.domain.technology.routes import technologies_router as technologies_router
+from shire.domain.todos.routes import router as todos_router
 from shire.domain.tools.routes import router as tools_router
 from shire.domain.treasury.routes import router as treasury_router
 from shire.domain.watchlist.routes import router as watchlist_router
@@ -72,11 +73,14 @@ async def lifespan(app: FastAPI):
     block the API from serving."""
     from shire.domain.ai_actions import ticker as ai_actions_ticker
     from shire.domain.jobs import dispatcher
+    from shire.domain.todos import ticker as todos_ticker
 
     stop_dispatcher = threading.Event()
     dispatcher.start(stop_dispatcher)
     # Queues due AI actions (shares the dispatcher's stop event).
     ai_actions_ticker.start(stop_dispatcher)
+    # Turns due todo reminders into notifications for the browser.
+    todos_ticker.start(stop_dispatcher)
 
     # Ingestion runs as in-process background tasks; a restart mid-pipeline would leave repos
     # stuck in cloning/analyzing forever (the busy-guard would even block a retry). Fail them.
@@ -163,6 +167,7 @@ app.include_router(techchoice_router, prefix=API_V1_PREFIX)
 app.include_router(highlights_router, prefix=API_V1_PREFIX)
 app.include_router(prompts_router, prefix=API_V1_PREFIX)
 app.include_router(ai_actions_router, prefix=API_V1_PREFIX)
+app.include_router(todos_router, prefix=API_V1_PREFIX)
 app.include_router(treasury_router, prefix=API_V1_PREFIX)
 
 # fastapi-pagination wires its Params/Page plumbing for the catalog routers above.

@@ -37,6 +37,9 @@ services:
       SHIRE_GRAPH_ROOT: /data/graph
       SHIRE_ARTIFACTS_ROOT: /data/artifacts
       SHIRE_WORKTREE_ROOT: /data/worktrees
+      # Pasted todo images: a host folder bind-mounted at the same absolute path, because the
+      # capture job runs on the host runner (scripts/host-runner.sh), which reads them from there.
+      SHIRE_TODOS_ROOT: ${SHIRE_HOST_TODOS_ROOT:-${HOME}/.shire/todos}
       # The backend image doesn't bundle the Claude CLI; the engine publishes its version
       # here at startup, and the backend reads it to report availability.
       SHIRE_CLAUDE_VERSION_FILE: /data/.shire/claude-version
@@ -48,6 +51,7 @@ services:
       CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
     volumes:
       - shire_data:/data
+      - ${SHIRE_HOST_TODOS_ROOT:-${HOME}/.shire/todos}:${SHIRE_HOST_TODOS_ROOT:-${HOME}/.shire/todos}
     ports:
       - "8000:8000"
     depends_on:
@@ -67,9 +71,11 @@ services:
       ENGINE_CONCURRENCY: ${ENGINE_CONCURRENCY:-2}
       ENGINE_CLAUDE_VERSION_FILE: /data/.shire/claude-version
       ENGINE_USE_API_KEY: ${USE_API_KEY:-false}
-      # AI action runs need the operator's claude.ai connectors and user-level skills, which only
-      # the host CLI has — they're left for the host runner (scripts/host-runner.sh).
-      ENGINE_EXCLUDE_KINDS: ai_action.run
+      # Left for the host runner (scripts/host-runner.sh): AI action runs need the operator's
+      # claude.ai connectors and user-level skills, and todo capture needs a full claude.ai login
+      # — an org policy that pins the login organization (forceLoginOrgUUID) rejects the
+      # `setup-token` token this container uses.
+      ENGINE_EXCLUDE_KINDS: ai_action.run,todo.capture
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
     volumes:

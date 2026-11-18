@@ -98,7 +98,9 @@ cd "$WORKDIR"
 
 export ENGINE_DATABASE_URL="${ENGINE_DATABASE_URL:-postgresql://shire:shire@localhost:5434/shire}"
 export ENGINE_CLAUDE_BINARY="$(resolve_claude)"
-export ENGINE_INCLUDE_KINDS="ai_action.run"
+# Todo capture too: an org policy pinning the login organization rejects the Docker engine's
+# setup-token, and the pasted images sit in a host folder (SHIRE_TODOS_ROOT in docker-compose.yml).
+export ENGINE_INCLUDE_KINDS="ai_action.run,todo.capture"
 export ENGINE_EXCLUDE_KINDS=""
 # The backend looks for this name in pg_stat_activity to show "runner connected".
 export ENGINE_APPLICATION_NAME="shire-host-runner"

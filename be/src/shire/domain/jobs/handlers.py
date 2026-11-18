@@ -56,6 +56,7 @@ from shire.domain.substrate.jobs import (
     handle_evolution_note,
     handle_tech_stack,
 )
+from shire.domain.todos.jobs import handle_todo_capture
 from shire.domain.watchlist.jobs import handle_pulse_summary
 
 
@@ -102,4 +103,5 @@ HANDLERS: dict[str, Callable[[JobRow], None]] = {
     kinds.PROMPT_RUN: handle_prompt_run,
     kinds.PROMPT_JUDGE: handle_prompt_judge,
     kinds.AI_ACTION_RUN: handle_ai_action_run,
+    kinds.TODO_CAPTURE: handle_todo_capture,
 }

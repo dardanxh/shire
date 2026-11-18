@@ -15,6 +15,7 @@ import {
   LayersIcon,
   LayoutGridIcon,
   ListChecksIcon,
+  ListTodoIcon,
   type LucideIcon,
   MapIcon,
   NewspaperIcon,
@@ -99,6 +100,12 @@ const WORKSPACE_ITEMS: NavItem[] = [
     labelKey: "common.nav.members",
     icon: UsersIcon,
     match: (p) => p === "/members" || p.startsWith("/members/"),
+  },
+  {
+    to: "/todos",
+    labelKey: "common.nav.todos",
+    icon: ListTodoIcon,
+    match: (p) => p === "/todos" || p.startsWith("/todos/"),
   },
 ];
 
