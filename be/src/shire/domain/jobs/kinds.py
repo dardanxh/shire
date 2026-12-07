@@ -43,6 +43,8 @@ AI_ACTION_RUN = "ai_action.run"
 # Pasted text + images → a todo (`Read` only). Host runner, like AI_ACTION_RUN: it needs a full
 # claude.ai login, and the images sit in a host folder.
 TODO_CAPTURE = "todo.capture"
+# A report (an AI action's HTML) → proposed todos to accept or reject. Host runner, same reason.
+TODO_SUGGEST = "todo.suggest"
 
 # Models the engine's `claude` CLI accepts: aliases (track the latest version) plus pinned
 # IDs for reproducibility. Curated here so the Config tab's dropdown has one place to update.

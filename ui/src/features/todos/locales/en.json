@@ -21,7 +21,8 @@
       "image_count_other": "{{count}} images",
       "too_many": "Attach at most {{count}} images.",
       "not_image": "Only images can be attached: {{name}}",
-      "too_big": "{{name}} is larger than {{mb}} MB."
+      "too_big": "{{name}} is larger than {{mb}} MB.",
+      "upload_too_large": "The images are too large to upload. Try fewer or smaller images."
     },
     "draft": "Claude is writing this…",
     "capture_failed": "Claude couldn't write this one; the pasted text is kept.",
@@ -106,6 +107,29 @@
       "reopened": "Reopened “{{title}}”",
       "snoozed": "Snoozed “{{title}}”",
       "deleted": "Deleted “{{title}}”"
+    },
+    "suggest": {
+      "button": "Create todos",
+      "title": "Todos from this report",
+      "description": "Claude read the report and picked out what you need to do. Untick what you don't want; the rest become todos, with their links and the built-in reminders.",
+      "reading": "Claude is reading the report…",
+      "reading_hint": "This takes a minute or two for a long report.",
+      "failed": "Couldn't get todos from this report",
+      "retry": "Try again",
+      "none": "Claude found nothing for you to do in this report.",
+      "select_all": "Select all",
+      "select_none": "Select none",
+      "selected": "{{selected}} of {{count}} selected",
+      "accept_one": "Add {{count}} todo",
+      "accept_other": "Add {{count}} todos",
+      "reject_all": "Reject all",
+      "title_label": "Title of suggestion {{n}}",
+      "toggle": "Keep “{{title}}”",
+      "due": "due {{at}}",
+      "added_one": "Added {{count}} todo",
+      "added_other": "Added {{count}} todos",
+      "rejected": "Suggestions rejected",
+      "open_todos": "Open todos"
     },
     "delete": {
       "title": "Delete this todo?",

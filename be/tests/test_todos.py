@@ -14,12 +14,25 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from shire.core.exceptions import ValidationError
+from shire.core.exceptions import ConflictError, ValidationError
+from shire.domain.ai_actions.models import AiActionRow
 from shire.domain.jobs import kinds
-from shire.domain.todos import domain
-from shire.domain.todos.models import TodoAttachmentRow, TodoNotificationRow, TodoRow
-from shire.domain.todos.schemas import CreateTodo, UpdateTodo
+from shire.domain.todos import domain, suggest
+from shire.domain.todos.models import (
+    TodoAttachmentRow,
+    TodoNotificationRow,
+    TodoRow,
+    TodoSuggestionBatchRow,
+)
+from shire.domain.todos.schemas import (
+    AcceptedSuggestion,
+    AcceptTodoSuggestions,
+    CreateTodo,
+    CreateTodoSuggestions,
+    UpdateTodo,
+)
 from shire.domain.todos.services import PastedImage, TodoService
+from shire.domain.todos.suggestions import TodoSuggestionService
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 32
 
@@ -358,3 +371,122 @@ def test_reopening_resumes_recurring_reminders(svc: TodoService) -> None:
     assert svc.set_done(todo.id, True).remind_at is None
     reopened = svc.set_done(todo.id, False)
     assert reopened.remind_at is not None and reopened.remind_schedule == domain.DEFAULT_REPEAT
+
+
+# --- suggestions from a report ------------------------------------------------------------
+
+REPORT = """<!doctype html><html><head><style>.x{color:red}</style><script>alert(1)</script></head>
+<body><h1>Slack catch-up</h1>
+<ul><li><b>High</b> · Mira asks D&amp;A for the backfill ETA.
+  <a href="https://pprohq.slack.com/archives/C1/p123">slack</a></li>
+<li>RFC: event schema v10 <a href="https://ppro.atlassian.net/wiki/x">doc</a>
+  <a href="javascript:alert(1)">bad</a></li></ul>
+<table><tr><td>PR</td><td><a href="https://github.com/PPROGroup/data-dbt/pull/1">#1</a></td></tr></table>
+</body></html>"""
+
+
+def test_report_text_keeps_links_and_drops_scripts() -> None:
+    text = suggest.report_text(REPORT)
+    assert "[slack](https://pprohq.slack.com/archives/C1/p123)" in text
+    assert "[doc](https://ppro.atlassian.net/wiki/x)" in text
+    assert "[#1](https://github.com/PPROGroup/data-dbt/pull/1)" in text
+    assert "Mira asks D&A for the backfill ETA." in text
+    assert "alert" not in text and "color:red" not in text
+    assert "javascript:" not in text  # only real links are kept
+
+
+def test_parse_suggestions_cleans_items_and_links() -> None:
+    text = """```json
+{"todos": [
+  {"title": "Reply to Mira", "priority": "HIGH", "description": "ETA",
+   "links": [{"label": "Slack", "url": "https://a"}, "https://b", {"url": "ftp://c"},
+             {"url": "https://a"}]},
+  {"title": "", "description": "dropped: no title"},
+  "not an object"
+]}
+```"""
+    [item] = suggest.parse_suggestions(text)
+    assert (item.title, item.priority) == ("Reply to Mira", "high")
+    assert item.links == [
+        {"label": "Slack", "url": "https://a"},
+        {"label": "https://b", "url": "https://b"},
+    ]
+    assert suggest.parse_suggestions('{"todos": []}') == []
+    assert suggest.parse_suggestions("no json") is None
+
+
+@pytest.fixture
+def sugg(session: Session) -> TodoSuggestionService:
+    for model in (AiActionRow, TodoSuggestionBatchRow):
+        model.__table__.create(session.get_bind())
+    now = datetime.now(UTC)
+    session.add(
+        AiActionRow(
+            id=uuid.UUID(int=1),
+            title="Slack catch-up",
+            prompt="/dx-slack-catchup",
+            last_report_html=REPORT,
+            last_report_format="html",
+            last_report_at=now,
+            created_at=now,
+            updated_at=now,
+        )
+    )
+    session.flush()
+    service = TodoSuggestionService(session)
+    service._jobs = _FakeJobs()  # type: ignore[assignment]
+    service._jobs.engine_defaults = lambda: ("sonnet", 500.0)  # type: ignore[attr-defined]
+    return service
+
+
+def test_suggestions_round_trip_accept_and_reject(
+    sugg: TodoSuggestionService, session: Session
+) -> None:
+    batch = sugg.create(
+        CreateTodoSuggestions(ai_action_id=uuid.UUID(int=1), timezone="Europe/Berlin")
+    )
+    assert batch.status == "pending"
+    job = sugg._jobs.enqueued[0]  # type: ignore[attr-defined]
+    assert job["kind"] == kinds.TODO_SUGGEST
+    assert job["payload"]["scratch_workspace"] is True
+    assert "[slack](https://pprohq.slack.com/archives/C1/p123)" in job["prompt"]
+
+    result = """```json
+{"todos": [
+ {"title": "Reply to Mira with the backfill ETA", "priority": "high",
+  "description": "She asked D&A.",
+  "links": [{"label": "Slack thread", "url": "https://pprohq.slack.com/archives/C1/p123"}]},
+ {"title": "Read the event schema v10 RFC", "links": ["https://ppro.atlassian.net/wiki/x"]}
+]}
+```"""
+    sugg.apply_result(
+        SimpleNamespace(id=job["id"], payload=job["payload"], status="succeeded", result=result)
+    )
+    ready = sugg.get(batch.id)
+    assert ready.status == "ready" and [i.key for i in ready.items] == ["0", "1"]
+
+    done = sugg.accept(
+        batch.id, AcceptTodoSuggestions(accept=[AcceptedSuggestion(key="0", priority="urgent")])
+    )
+    assert [i.state for i in done.items] == ["accepted", "rejected"]
+    todo_id = done.items[0].todo_id
+    row = session.get(TodoRow, todo_id)
+    assert (row.title, row.priority) == ("Reply to Mira with the backfill ETA", "urgent")
+    assert "[Slack thread](https://pprohq.slack.com/archives/C1/p123)" in row.description
+    assert "From: AI action “Slack catch-up”" in row.description
+    assert row.remind_schedule == domain.DEFAULT_REPEAT  # lands with the built-in reminders
+
+    with pytest.raises(ConflictError):
+        sugg.accept(batch.id, AcceptTodoSuggestions(accept=[]))
+
+
+def test_suggestions_fail_cleanly(sugg: TodoSuggestionService) -> None:
+    batch = sugg.create(CreateTodoSuggestions(ai_action_id=uuid.UUID(int=1)))
+    job = sugg._jobs.enqueued[0]  # type: ignore[attr-defined]
+    sugg.apply_result(
+        SimpleNamespace(id=job["id"], payload=job["payload"], status="succeeded", result="sorry")
+    )
+    failed = sugg.get(batch.id)
+    assert failed.status == "failed" and failed.error
+    with pytest.raises(ConflictError):
+        sugg.accept(batch.id, AcceptTodoSuggestions(accept=[AcceptedSuggestion(key="0")]))

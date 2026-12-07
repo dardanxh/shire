@@ -7,4 +7,5 @@ export const todoKeys = {
   list: () => [...todoKeys.all, "list"] as const,
   detail: (id: string) => [...todoKeys.all, "detail", id] as const,
   notifications: () => [...todoKeys.all, "notifications"] as const,
+  suggestions: (id: string) => [...todoKeys.all, "suggestions", id] as const,
 };

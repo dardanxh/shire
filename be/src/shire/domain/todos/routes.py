@@ -1,7 +1,7 @@
 """FastAPI routes for todos. HTTP concerns only — logic lives in the service.
 
-Static segments (`/capture`, `/notifications`) are declared before `/{todo_id}` so they aren't
-swallowed by the UUID path param.
+Static segments (`/capture`, `/notifications`, `/suggestions`) are declared before `/{todo_id}`
+so they aren't swallowed by the UUID path param.
 """
 
 from __future__ import annotations
@@ -15,15 +15,19 @@ from sqlalchemy.orm import Session
 from shire.core.db import get_session
 from shire.domain.todos.domain import MAX_IMAGE_BYTES
 from shire.domain.todos.schemas import (
+    AcceptTodoSuggestions,
     CreateTodo,
+    CreateTodoSuggestions,
     SnoozeTodo,
     TodoNotificationResult,
     TodoPriority,
     TodoResult,
     TodoStatus,
+    TodoSuggestionBatchResult,
     UpdateTodo,
 )
 from shire.domain.todos.services import PastedImage, TodoService
+from shire.domain.todos.suggestions import TodoSuggestionService
 
 router = APIRouter(prefix="/todos", tags=["todos"])
 
@@ -81,6 +85,34 @@ def mark_todo_notification_delivered(
 ) -> Response:
     TodoService(session).mark_delivered(notification_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/suggestions",
+    response_model=TodoSuggestionBatchResult,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_todo_suggestions(
+    body: CreateTodoSuggestions, session: Session = Depends(get_session)
+) -> TodoSuggestionBatchResult:
+    """Have Claude propose todos from an AI action's latest report. Comes back `pending`; poll
+    until it's `ready`, then accept the ones you want."""
+    return TodoSuggestionService(session).create(body)
+
+
+@router.get("/suggestions/{batch_id}", response_model=TodoSuggestionBatchResult)
+def get_todo_suggestions(
+    batch_id: uuid.UUID, session: Session = Depends(get_session)
+) -> TodoSuggestionBatchResult:
+    return TodoSuggestionService(session).get(batch_id)
+
+
+@router.post("/suggestions/{batch_id}/accept", response_model=TodoSuggestionBatchResult)
+def accept_todo_suggestions(
+    batch_id: uuid.UUID, body: AcceptTodoSuggestions, session: Session = Depends(get_session)
+) -> TodoSuggestionBatchResult:
+    """Create todos from the accepted suggestions; every other one is rejected."""
+    return TodoSuggestionService(session).accept(batch_id, body)
 
 
 @router.get("/{todo_id}", response_model=TodoResult)

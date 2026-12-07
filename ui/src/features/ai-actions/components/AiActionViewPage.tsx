@@ -19,6 +19,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SuggestTodosButton } from "@/features/todos";
 import { extractErrorMessage } from "@/lib/api";
 import { formatDateTime, formatTimeAgo, formatUsd } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -72,6 +73,11 @@ export function AiActionViewPage({ id }: { id: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <RunButton action={action} />
+          {/* Claude proposes todos from the report; you accept or reject each one. */}
+          <SuggestTodosButton
+            actionId={action.id}
+            disabled={!action.has_report}
+          />
           <Button variant="outline" onClick={() => setEditing(true)}>
             <PencilIcon />
             {t("common.actions.edit")}

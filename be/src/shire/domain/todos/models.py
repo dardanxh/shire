@@ -10,8 +10,20 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, Uuid
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    Uuid,
+)
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from shire.core.db import Base
@@ -86,3 +98,37 @@ class TodoNotificationRow(Base):
     )
     fired_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class TodoSuggestionBatchRow(Base):
+    """Todos Claude proposed from a report, waiting for the user to accept or reject each one.
+
+    `items` holds the proposals as JSON — each with a `key`, its fields, `state`
+    (pending / accepted / rejected) and, once accepted, the `todo_id` it became. Nothing becomes a
+    todo until it's accepted.
+    """
+
+    __tablename__ = "todo_suggestion_batches"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending', 'ready', 'failed', 'done')",
+            name="ck_todo_suggestion_batches_status",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    # Where the report came from; only AI Actions today.
+    source_kind: Mapped[str] = mapped_column(String(32))
+    source_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True, index=True)
+    source_title: Mapped[str] = mapped_column(String(300))
+    status: Mapped[str] = mapped_column(String(16), default="pending")
+    job_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("jobs.id", ondelete="SET NULL"), nullable=True
+    )
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    items: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSON().with_variant(JSONB, "postgresql"), default=list
+    )
+    timezone: Mapped[str] = mapped_column(String(64), default="UTC")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

@@ -99,3 +99,55 @@ class TodoNotificationResult(BaseModel):
     title: str
     priority: TodoPriority
     fired_at: datetime
+
+
+# --- suggestions from a report ------------------------------------------------------------
+
+SuggestionState = Literal["pending", "accepted", "rejected"]
+
+
+class TodoLink(BaseModel):
+    label: str
+    url: str
+
+
+class CreateTodoSuggestions(BaseModel):
+    """Have Claude propose todos from an AI action's latest report."""
+
+    ai_action_id: uuid.UUID
+    timezone: str = Field(default="UTC", max_length=64)
+
+
+class AcceptedSuggestion(BaseModel):
+    key: str = Field(max_length=64)
+    # Optional overrides from the review dialog; otherwise Claude's proposal stands.
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    priority: TodoPriority | None = None
+
+
+class AcceptTodoSuggestions(BaseModel):
+    """The suggestions to turn into todos. Every other pending suggestion is rejected."""
+
+    accept: list[AcceptedSuggestion] = Field(default_factory=list, max_length=100)
+
+
+class TodoSuggestionResult(BaseModel):
+    key: str
+    title: str
+    description: str
+    priority: TodoPriority
+    due_at: datetime | None
+    links: list[TodoLink]
+    state: SuggestionState
+    todo_id: uuid.UUID | None
+
+
+class TodoSuggestionBatchResult(BaseModel):
+    id: uuid.UUID
+    source_kind: str
+    source_id: uuid.UUID | None
+    source_title: str
+    status: Literal["pending", "ready", "failed", "done"]
+    error: str | None
+    items: list[TodoSuggestionResult]
+    created_at: datetime

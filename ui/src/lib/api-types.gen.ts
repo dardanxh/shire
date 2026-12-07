@@ -4116,6 +4116,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/todos/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Todo Suggestions
+         * @description Have Claude propose todos from an AI action's latest report. Comes back `pending`; poll
+         *     until it's `ready`, then accept the ones you want.
+         */
+        post: operations["create_todo_suggestions_api_v1_todos_suggestions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/todos/suggestions/{batch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Todo Suggestions */
+        get: operations["get_todo_suggestions_api_v1_todos_suggestions__batch_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/todos/suggestions/{batch_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Todo Suggestions
+         * @description Create todos from the accepted suggestions; every other one is rejected.
+         */
+        post: operations["accept_todo_suggestions_api_v1_todos_suggestions__batch_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/todos/{todo_id}": {
         parameters: {
             query?: never;
@@ -4276,6 +4334,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AcceptTodoSuggestions
+         * @description The suggestions to turn into todos. Every other pending suggestion is rejected.
+         */
+        AcceptTodoSuggestions: {
+            /** Accept */
+            accept?: components["schemas"]["AcceptedSuggestion"][];
+        };
+        /** AcceptedSuggestion */
+        AcceptedSuggestion: {
+            /** Key */
+            key: string;
+            /** Title */
+            title?: string | null;
+            /** Priority */
+            priority?: ("low" | "medium" | "high" | "urgent") | null;
+        };
         /**
          * ActivityEventResult
          * @description One entry of the Home activity feed — a recent piece of work, newest first.
@@ -6748,6 +6823,22 @@ export interface components {
              * @default cron:0 9,12,15 * * *
              */
             remind_schedule: string | null;
+            /**
+             * Timezone
+             * @default UTC
+             */
+            timezone: string;
+        };
+        /**
+         * CreateTodoSuggestions
+         * @description Have Claude propose todos from an AI action's latest report.
+         */
+        CreateTodoSuggestions: {
+            /**
+             * Ai Action Id
+             * Format: uuid
+             */
+            ai_action_id: string;
             /**
              * Timezone
              * @default UTC
@@ -11039,6 +11130,13 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** TodoLink */
+        TodoLink: {
+            /** Label */
+            label: string;
+            /** Url */
+            url: string;
+        };
         /** TodoNotificationResult */
         TodoNotificationResult: {
             /**
@@ -11113,6 +11211,59 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** TodoSuggestionBatchResult */
+        TodoSuggestionBatchResult: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Source Kind */
+            source_kind: string;
+            /** Source Id */
+            source_id: string | null;
+            /** Source Title */
+            source_title: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "ready" | "failed" | "done";
+            /** Error */
+            error: string | null;
+            /** Items */
+            items: components["schemas"]["TodoSuggestionResult"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** TodoSuggestionResult */
+        TodoSuggestionResult: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /**
+             * Priority
+             * @enum {string}
+             */
+            priority: "low" | "medium" | "high" | "urgent";
+            /** Due At */
+            due_at: string | null;
+            /** Links */
+            links: components["schemas"]["TodoLink"][];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pending" | "accepted" | "rejected";
+            /** Todo Id */
+            todo_id: string | null;
         };
         /**
          * ToolLogResult
@@ -19981,6 +20132,105 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_todo_suggestions_api_v1_todos_suggestions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTodoSuggestions"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodoSuggestionBatchResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_todo_suggestions_api_v1_todos_suggestions__batch_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodoSuggestionBatchResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_todo_suggestions_api_v1_todos_suggestions__batch_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptTodoSuggestions"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodoSuggestionBatchResult"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -75,7 +75,7 @@ services:
       # claude.ai connectors and user-level skills, and todo capture needs a full claude.ai login
       # — an org policy that pins the login organization (forceLoginOrgUUID) rejects the
       # `setup-token` token this container uses.
-      ENGINE_EXCLUDE_KINDS: ai_action.run,todo.capture
+      ENGINE_EXCLUDE_KINDS: ai_action.run,todo.capture,todo.suggest
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
     volumes:
